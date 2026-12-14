@@ -173,9 +173,14 @@ echo "-- Copia guardada en $BACKUP_DIR (database.$STAMP.* + .env.$STAMP)"
 "$PHP_BIN" "$COMPOSER_PHAR" install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 "$PHP_BIN" artisan vendor:publish --tag=laravel-assets --ansi --force
 "$PHP_BIN" artisan migrate --force
-"$PHP_BIN" artisan config:cache
+# NO usar config:cache ni view:cache aquí: el SSH de Loading está enjaulado y ve la app en
+# /patrimonio.casetashormigon.es/app, pero la web la ve en /var/www/vhosts/casetashormigon.es/…
+# Una caché de configuración hecha por SSH guarda las rutas de la jaula y la web da error 500
+# (open_basedir). Se borran para que la web las calcule con sus rutas reales.
+# La caché de rutas sí es segura: solo guarda URLs y controladores, no rutas de disco.
+"$PHP_BIN" artisan config:clear
 "$PHP_BIN" artisan route:cache
-"$PHP_BIN" artisan view:cache
+"$PHP_BIN" artisan view:clear
 
 # --- 5. Permisos sanos para escritura (sin 777) ---
 chmod 775 "$APP_ROOT/storage" "$APP_ROOT/bootstrap/cache" 2>/dev/null \
