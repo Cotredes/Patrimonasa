@@ -2,6 +2,32 @@ if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
+// Nombres de archivo seguros. El cortafuegos del alojamiento (ModSecurity, regla 390700)
+// responde «Forbidden» si el nombre de un archivo subido lleva = ; " u otros símbolos
+// (muy habitual en descargas de bancos o webs: «recibo=123.pdf»). Se cambian por un guion
+// antes de enviar. Va en fase de captura para ejecutarse antes que la subida automática.
+const cleanFileName = (name) => name.replace(/["';=\\<>%&#`]+/g, '-').replace(/-{2,}/g, '-');
+document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.files || input.files.length === 0) {
+        return;
+    }
+    const files = Array.from(input.files);
+    if (files.every((file) => cleanFileName(file.name) === file.name)) {
+        return;
+    }
+    try {
+        const transfer = new DataTransfer();
+        files.forEach((file) => {
+            const clean = cleanFileName(file.name);
+            transfer.items.add(clean === file.name ? file : new File([file], clean, { type: file.type, lastModified: file.lastModified }));
+        });
+        input.files = transfer.files;
+    } catch {
+        // Navegador muy antiguo sin DataTransfer: se envía tal cual.
+    }
+}, true);
+
 // Subida directa de fotos: al elegir archivos se envían sin pulsar Guardar.
 // No se desactiva el campo de archivo: los campos desactivados no se envían
 // y la subida llegaría vacía. Se evita el doble envío con una marca en el formulario.
