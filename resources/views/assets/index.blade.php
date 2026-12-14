@@ -1,56 +1,63 @@
-@extends('layouts.app')
+@extends('layouts.app', ['title' => $archived ? 'Bienes archivados' : 'Mis bienes'])
 
 @section('content')
 @include('partials.back', ['fallback' => route('home'), 'label' => 'Volver al inicio'])
 
 <div class="page-head">
     <div>
-        <div class="eyebrow">Archivo familiar</div>
-        <h1 class="mt-2 text-4xl font-bold">Mis bienes</h1>
-        <p class="mt-2 muted">Todo lo que queremos conservar y recordar.</p>
+        <h1 class="text-3xl font-bold sm:text-4xl">{{ $archived ? '🗄️ Bienes archivados' : '📦 Mis bienes' }}</h1>
+        <p class="mt-2 text-lg muted">
+            @if($archived)
+                Bienes que ya no usáis pero que se guardan con todos sus papeles. Ábrelos para recuperarlos.
+            @else
+                Toca un bien para ver sus papeles, fotos y datos.
+            @endif
+        </p>
     </div>
-    <a class="primary-button" href="{{ route('assets.create') }}">+ Añadir un bien</a>
+    @unless($archived)<a class="primary-button" href="{{ route('assets.create') }}">＋ Añadir un bien</a>@endunless
 </div>
 
-<div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoría">
-    <a class="soft-button {{ !$selectedCategory ? '!bg-[#2f6655] !text-white' : '' }}" href="{{ route('assets.index') }}">Todos</a>
+<form class="mt-6 flex max-w-2xl gap-3 mobile-stack" action="{{ route('assets.index') }}" role="search">
+    @if($selectedCategory)<input type="hidden" name="category" value="{{ $selectedCategory }}">@endif
+    @if($archived)<input type="hidden" name="archivados" value="1">@endif
+    <label class="relative block flex-1">
+        <span class="sr-only">Buscar un bien por su nombre</span>
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg" aria-hidden="true">🔍</span>
+        <input class="field !pl-11" type="search" name="q" value="{{ $query }}" placeholder="Buscar por nombre" autocomplete="off">
+    </label>
+    <button class="soft-button" type="submit">Buscar</button>
+</form>
+
+<div class="chip-row mt-5" role="group" aria-label="Filtrar por tipo">
+    <a class="chip {{ !$selectedCategory && !$archived ? 'is-active' : '' }}" href="{{ route('assets.index') }}">Todos</a>
     @foreach($categories as $category)
-        <a class="soft-button {{ (int) $selectedCategory === (int) $category->id ? '!bg-[#2f6655] !text-white' : '' }}" href="{{ route('assets.index', ['category' => $category->id]) }}">{{ $category->name }}</a>
+        <a class="chip {{ (int) $selectedCategory === (int) $category->id ? 'is-active' : '' }}" href="{{ route('assets.index', array_filter(['category' => $category->id, 'archivados' => $archived ? 1 : null])) }}">{{ $category->emoji }} {{ $category->name }}</a>
     @endforeach
+    @if($archivedCount > 0 || $archived)
+        <a class="chip {{ $archived ? 'is-active' : '' }}" href="{{ route('assets.index', ['archivados' => 1]) }}">🗄️ Archivados <span class="chip-count">{{ $archivedCount }}</span></a>
+    @endif
 </div>
 
 @if($assets->isEmpty())
-    <div class="paper-card mt-8 p-10 text-center">
-        <div class="text-5xl" aria-hidden="true">⌂</div>
-        <h2 class="mt-3 text-2xl font-bold">No hay bienes aquí</h2>
-        <p class="mt-2 muted">Puedes añadir el primero ahora. Solo te pediremos dos cosas.</p>
-        <a class="primary-button mt-5" href="{{ route('assets.create') }}">Añadir un bien</a>
+    <div class="paper-card mt-6 p-10 text-center">
+        <div class="text-5xl" aria-hidden="true">{{ $archived ? '🗄️' : '📦' }}</div>
+        <h2 class="mt-3 text-2xl font-bold">
+            @if($query !== '') No hay ningún bien llamado «{{ $query }}»
+            @elseif($archived) No hay bienes archivados
+            @else No hay bienes aquí todavía
+            @endif
+        </h2>
+        @if($query !== '' || $selectedCategory)
+            <a class="soft-button mt-5" href="{{ route('assets.index', $archived ? ['archivados' => 1] : []) }}">Ver todos</a>
+        @elseif(! $archived)
+            <p class="mt-2 muted">Puedes añadir el primero ahora. Solo te pediremos dos cosas.</p>
+            <a class="primary-button mt-5" href="{{ route('assets.create') }}">＋ Añadir un bien</a>
+        @endif
     </div>
 @else
-    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @foreach($assets as $asset)
-            <article class="paper-card overflow-hidden">
-                <a href="{{ route('assets.show', $asset) }}" aria-label="Abrir {{ $asset->name }}">
-                    @if($asset->coverPhoto)
-                        <img class="h-48 w-full object-cover" src="{{ route('photos.view', $asset->coverPhoto) }}" alt="Fotografía de {{ $asset->name }}">
-                    @else
-                        <div class="grid h-48 place-items-center bg-[#eef3ed] text-7xl text-[#9bb6a2]" aria-hidden="true">{{ $asset->category->icon === 'car' ? '🚗' : '⌂' }}</div>
-                    @endif
-                </a>
-                <div class="p-5">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <a href="{{ route('assets.show', $asset) }}"><h2 class="text-xl font-bold hover:text-[#2f6655]">{{ $asset->name }}</h2></a>
-                            <p class="mt-1 text-sm muted">{{ $asset->category->name }}</p>
-                        </div>
-                        @if($asset->is_favorite)<span class="text-xl text-[#c4773e]" title="Favorito" aria-label="Favorito">★</span>@endif
-                    </div>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <a class="soft-button flex-1" href="{{ route('assets.show', $asset) }}">Abrir ficha</a>
-                        <a class="quiet-button" href="{{ route('assets.edit', $asset) }}" aria-label="Editar {{ $asset->name }}">Editar</a>
-                    </div>
-                </div>
-            </article>
+            @include('partials.asset-card', ['asset' => $asset])
         @endforeach
     </div>
 @endif

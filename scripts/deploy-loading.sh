@@ -127,26 +127,35 @@ fi
 for var in APP_KEY APP_URL DB_CONNECTION DB_DATABASE DB_USERNAME DB_PASSWORD; do
     check_env_var "$var"
 done
+if [ "$(env_value APP_DEBUG)" != "false" ]; then
+    echo "!! En .env APP_DEBUG debe ser false en producción. Corrígela y vuelve a ejecutar."
+    exit 1
+fi
 echo "-- .env presente y completo (no se modifica)."
 
 # --- 3. Copia recuperable de .env y de la base de datos ---
 mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
 cp "$APP_ROOT/.env" "$BACKUP_DIR/.env.$STAMP"
+chmod 600 "$BACKUP_DIR/.env.$STAMP"
 DB_CONNECTION="$(env_value DB_CONNECTION)"
 if [ "$DB_CONNECTION" = "sqlite" ]; then
     DB_FILE="$APP_ROOT/database/database.sqlite"
     if [ -f "$DB_FILE" ]; then
         cp "$DB_FILE" "$BACKUP_DIR/database.$STAMP.sqlite"
+        chmod 600 "$BACKUP_DIR/database.$STAMP.sqlite"
     else
         echo "-- Aviso: no hay database.sqlite que copiar (base vacía)."
     fi
 else
     command -v mysqldump >/dev/null 2>&1 \
         || { echo "!! No hay mysqldump disponible: no puedo copiar la base de datos. Instálalo o avisa antes de migrar."; exit 1; }
-    mysqldump --host="$(env_value DB_HOST)" --port="$(env_value DB_PORT)" \
-        --user="$(env_value DB_USERNAME)" --password="$(env_value DB_PASSWORD)" \
+    # Se usa MYSQL_PWD en el entorno para que la contraseña no quede visible en `ps`.
+    MYSQL_PWD="$(env_value DB_PASSWORD)" mysqldump --host="$(env_value DB_HOST)" --port="$(env_value DB_PORT)" \
+        --user="$(env_value DB_USERNAME)" \
         "$(env_value DB_DATABASE)" > "$BACKUP_DIR/database.$STAMP.sql" \
         || { echo "!! No se pudo copiar la base de datos. Revisa las credenciales de .env."; exit 1; }
+    chmod 600 "$BACKUP_DIR/database.$STAMP.sql"
 fi
 echo "-- Copia guardada en $BACKUP_DIR (database.$STAMP.* + .env.$STAMP)"
 

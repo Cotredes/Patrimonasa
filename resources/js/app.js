@@ -21,3 +21,71 @@ document.addEventListener('change', (event) => {
     }
     form.submit();
 });
+
+// Selector de archivos grande: enseña los nombres elegidos para que se vea que «ha cogido» el archivo.
+document.addEventListener('change', (event) => {
+    const input = event.target.closest('[data-file-input]');
+    if (!input) {
+        return;
+    }
+    const list = input.closest('form')?.querySelector('[data-file-list]');
+    if (!list) {
+        return;
+    }
+    const names = Array.from(input.files || []).map((file) => file.name);
+    list.hidden = names.length === 0;
+    list.textContent = names.length === 1 ? `✓ Elegido: ${names[0]}` : `✓ ${names.length} archivos elegidos: ${names.join(', ')}`;
+});
+
+// Resaltar la zona al arrastrar archivos encima (ordenador).
+['dragenter', 'dragover'].forEach((type) => document.addEventListener(type, (event) => {
+    event.target.closest?.('.file-drop')?.classList.add('is-over');
+}));
+['dragleave', 'drop'].forEach((type) => document.addEventListener(type, (event) => {
+    event.target.closest?.('.file-drop')?.classList.remove('is-over');
+}));
+
+// Al guardar papeles: aviso de «Guardando…» y botón bloqueado para no enviar dos veces.
+document.addEventListener('submit', (event) => {
+    const form = event.target.closest('form[data-upload-form]');
+    if (!form) {
+        return;
+    }
+    if (form.dataset.uploading === '1') {
+        event.preventDefault();
+        return;
+    }
+    form.dataset.uploading = '1';
+    const status = form.querySelector('[data-upload-status]');
+    if (status) {
+        status.hidden = false;
+    }
+    const button = form.querySelector('[data-upload-button]');
+    if (button) {
+        button.textContent = 'Guardando…';
+        button.setAttribute('aria-disabled', 'true');
+    }
+});
+
+// Botones que abren un bloque plegable (p. ej. «Añadir papel» en la ficha de un bien).
+function openDetails(id) {
+    const details = document.getElementById(id);
+    if (details && details.tagName === 'DETAILS') {
+        details.open = true;
+    }
+}
+document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-open-details]');
+    if (trigger) {
+        openDetails(trigger.dataset.openDetails);
+    }
+    // Cerrar el menú «Más» al tocar fuera de él.
+    document.querySelectorAll('details[data-menu][open]').forEach((menu) => {
+        if (!menu.contains(event.target)) {
+            menu.open = false;
+        }
+    });
+});
+if (location.hash) {
+    openDetails(location.hash.slice(1));
+}

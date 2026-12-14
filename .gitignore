@@ -3,6 +3,10 @@
 .env
 .env.backup
 .env.production
+.env.local
+.env.*.local
+*.pem
+*.key
 .phpactor.json
 .phpunit.result.cache
 /.codex
@@ -21,6 +25,7 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/copias-seguridad/
 /vendor
 _ide_helper.php
 Homestead.json

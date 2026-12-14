@@ -1,40 +1,41 @@
-@extends('layouts.app')
+@extends('layouts.app', ['title' => 'Documentos'])
 
 @section('content')
 @include('partials.back', ['fallback' => route('home'), 'label' => 'Volver al inicio'])
 
 <div class="page-head">
     <div>
-        <div class="eyebrow">Archivo completo</div>
-        <h1 class="mt-2 text-4xl font-bold">Documentos</h1>
-        <p class="mt-2 muted">Encuentra cualquier papel y sabrás a qué bien pertenece.</p>
+        <h1 class="text-3xl font-bold sm:text-4xl">📄 Documentos</h1>
+        <p class="mt-2 text-lg muted">Todos los papeles guardados. Toca uno para verlo.</p>
     </div>
+    <a class="primary-button" href="{{ route('documents.create') }}">＋ Guardar un papel</a>
 </div>
 
-<form class="mt-8 flex gap-3 mobile-stack" action="{{ route('documents.all') }}" role="search">
-    <input class="field flex-1" name="q" value="{{ $query }}" placeholder="Buscar por título, archivo, tipo o bien" aria-label="Buscar documentos">
-    <button class="primary-button" type="submit">Buscar</button>
+<form class="mt-6 flex max-w-2xl gap-3 mobile-stack" action="{{ route('documents.all') }}" role="search">
+    @if($important)<input type="hidden" name="importantes" value="1">@endif
+    <label class="relative block flex-1">
+        <span class="sr-only">Buscar documentos</span>
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg" aria-hidden="true">🔍</span>
+        <input class="field !pl-11" type="search" name="q" value="{{ $query }}" placeholder="Buscar: seguro, escritura, nombre del bien…" autocomplete="off">
+    </label>
+    <button class="soft-button" type="submit">Buscar</button>
 </form>
 
-<div class="paper-card mt-6 divide-y divide-[#edf0ea]">
+<div class="chip-row mt-5" role="group" aria-label="Filtrar documentos">
+    <a class="chip {{ !$important ? 'is-active' : '' }}" href="{{ route('documents.all', array_filter(['q' => $query])) }}">Todos</a>
+    <a class="chip {{ $important ? 'is-active' : '' }}" href="{{ route('documents.all', array_filter(['q' => $query, 'importantes' => 1])) }}">⭐ Solo importantes</a>
+    @if($query !== '')<a class="chip" href="{{ route('documents.all') }}">✕ Borrar búsqueda</a>@endif
+</div>
+
+<div class="paper-card mt-5 divide-y divide-[#edf0ea]">
     @forelse($documents as $document)
-        <div class="list-row">
-            <span class="grid h-12 w-12 flex-none place-items-center rounded-xl {{ $document->is_important ? 'bg-[#fff0d9] text-[#a25d1f]' : 'bg-[#eef3ed] text-[#51715f]' }}" aria-hidden="true">{{ $document->is_important ? '★' : '▤' }}</span>
-            <div class="min-w-0 flex-1">
-                <a target="_blank" rel="noopener" class="block truncate text-lg font-bold hover:text-[#2f6655]" href="{{ route('documents.view', $document) }}">{{ $document->title }}</a>
-                <p class="mt-1 text-sm muted">{{ $document->asset?->name ?? 'Pendiente de organizar' }} · {{ $document->type }} · {{ $document->original_name }}</p>
-            </div>
-            <div class="list-row-actions">
-                <a class="quiet-button" href="{{ route('documents.edit', $document) }}">Editar</a>
-                <a class="soft-button" href="{{ route('documents.download', $document) }}">Descargar</a>
-            </div>
-        </div>
+        @include('partials.document-row', ['document' => $document, 'showAsset' => true])
     @empty
         <div class="p-10 text-center">
-            <div class="text-5xl" aria-hidden="true">▤</div>
-            <h2 class="mt-3 text-xl font-bold">No hay documentos que mostrar</h2>
-            <p class="mt-2 muted">Añade el primero desde la ficha de un bien.</p>
-            <a class="primary-button mt-5" href="{{ route('assets.index') }}">Ir a Mis bienes</a>
+            <div class="text-5xl" aria-hidden="true">📄</div>
+            <h2 class="mt-3 text-xl font-bold">{{ $query !== '' ? "No hay papeles con «{$query}»" : 'Todavía no hay papeles' }}</h2>
+            <p class="mt-2 muted">{{ $query !== '' ? 'Prueba con otra palabra.' : 'Guarda el primero: escrituras, un seguro, la ITV…' }}</p>
+            <a class="primary-button mt-5" href="{{ route('documents.create') }}">＋ Guardar un papel</a>
         </div>
     @endforelse
 </div>

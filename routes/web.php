@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/entrar', [PatrimonasaController::class, 'login'])->name('login');
-    Route::post('/entrar', [PatrimonasaController::class, 'authenticate'])->name('login.store');
+    Route::post('/entrar', [PatrimonasaController::class, 'authenticate'])->middleware('throttle:10,1')->name('login.store');
 });
 
 // Diagnóstico TEMPORAL del error 419: responde solo con el token de DIAGNOSTIC_TOKEN.
@@ -16,9 +16,12 @@ Route::get('/diag-sesion', [DiagnosticoSesionController::class, 'show'])->name('
 Route::middleware('auth')->group(function () {
     Route::get('/', [PatrimonasaController::class, 'home'])->name('home');
     Route::post('/salir', [PatrimonasaController::class, 'logout'])->name('logout');
+    Route::view('/anadir', 'add')->name('add');
 
     Route::get('/bienes', [PatrimonasaController::class, 'assets'])->name('assets.index');
     Route::get('/documentos', [PatrimonasaController::class, 'documentsAll'])->name('documents.all');
+    Route::get('/documentos/nuevo', [PatrimonasaController::class, 'createDocument'])->name('documents.create');
+    Route::post('/documentos', [PatrimonasaController::class, 'storeDocumentsGeneral'])->name('documents.store.general');
     Route::get('/bienes/nuevo', [PatrimonasaController::class, 'createAsset'])->name('assets.create');
     Route::post('/bienes', [PatrimonasaController::class, 'storeAsset'])->name('assets.store');
     Route::get('/bienes/{asset}', [PatrimonasaController::class, 'showAsset'])->name('assets.show');
@@ -26,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/bienes/{asset}', [PatrimonasaController::class, 'updateAsset'])->name('assets.update');
     Route::post('/bienes/{asset}/favorito', [PatrimonasaController::class, 'toggleFavorite'])->name('assets.favorite');
     Route::post('/bienes/{asset}/archivar', [PatrimonasaController::class, 'archiveAsset'])->name('assets.archive');
+    Route::post('/bienes/{asset}/recuperar', [PatrimonasaController::class, 'unarchiveAsset'])->name('assets.unarchive');
     Route::delete('/bienes/{asset}', [PatrimonasaController::class, 'trashAsset'])->name('assets.trash');
     Route::get('/bienes/{asset}/exportar', [PatrimonasaController::class, 'exportAsset'])->name('assets.export');
     Route::post('/bienes/{asset}/documentos', [PatrimonasaController::class, 'storeDocuments'])->name('documents.store');
@@ -44,6 +48,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/categorias', [PatrimonasaController::class, 'storeCategory'])->name('categories.store');
     Route::put('/categorias/{category}', [PatrimonasaController::class, 'updateCategory'])->name('categories.update');
     Route::post('/categorias/{category}/archivar', [PatrimonasaController::class, 'archiveCategory'])->name('categories.archive');
+    Route::post('/categorias/{category}/reactivar', [PatrimonasaController::class, 'restoreCategory'])->name('categories.restore');
 
     Route::get('/recordatorios', [PatrimonasaController::class, 'reminders'])->name('reminders.index');
     Route::post('/recordatorios', [PatrimonasaController::class, 'storeReminder'])->name('reminders.store');

@@ -3,7 +3,7 @@
 > **Archivo familiar privado para saber qué tenemos, dónde está y dónde están sus papeles.**
 > Laravel 13 · PHP 8.3 · Vite 8 · Tailwind CSS v4 · SQLite. Diseñado con prioridad absoluta: **que una persona mayor lo use sin miedo.**
 
-Última actualización: **9 de septiembre de 2026**
+Última actualización: **18 de septiembre de 2026**
 
 ---
 
@@ -88,3 +88,7 @@ vendor/bin/pint --test                # lint (fix: vendor/bin/pint)
 | 2026-09-09 | App | Corrección del error 419 en producción: esquema `https` forzado según `APP_URL` (el proxy entrega HTTP y la cookie segura no volvía), diagnóstico temporal `/diag-sesion` con token y pruebas con CSRF realmente activo. |
 | 2026-09-09 | UX | Fotos que se guardan solas al elegirlas (sin botón Guardar), flecha Volver solo con la flecha y ubicación de Google Maps por bien con botón directo en su ficha. |
 | 2026-09-09 | App | Corrección de la subida de fotos: el campo ya no se desactiva al autoenviar (llegaba vacío) y mensajes de error en español claro, con prueba de subida. |
+| 2026-09-18 | Docs | `README.md` reescrito para GitHub: portada centrada con insignias, tabla antes/después, demo en 2 minutos, capturas pendientes en `docs/capturas/`, despliegue plegable, roadmap honesto y 14 tests en verde. Sin funciones inventadas. |
+| 2026-09-18 | Seguridad | Auditoría repo público sin fugas: `.env`, `*.sqlite`, `*.pem`, `*.key` y `copias-seguridad/` bien ignorados, sin secretos en git ni historial. Endurecido: fotos solo JPG/PNG/WebP (bloqueo SVG+XSS), `throttle` en login, `trustProxies` + cookie segura auto en producción, ZIP con nombre único, LIKE escapado, confirmación en borrados definitivos y script con `APP_DEBUG=false`, `MYSQL_PWD` y permisos 700/600. 14 tests en verde + Pint OK. |
+| 2026-12-14 | UX | Rediseño para que todo esté a mano: barra fija abajo en el móvil (Inicio · Bienes · ＋ Añadir · Papeles · Fechas) y menú «Más» (Categorías, Archivados, Papelera, Salir); Inicio con buscador arriba y resultados justo debajo, aviso de fechas cercanas y 4 botones grandes; pantalla «¿Qué quieres añadir?» (`/anadir`); «Guardar un papel» desde cualquier sitio (`/documentos/nuevo`, con o sin bien) con selector grande y tipos de un toque; ficha del bien ordenada (acciones arriba, papeles, datos con nombres en español, fotos y fechas del bien); edición que solo muestra los campos de cada tipo de bien; categorías con dibujos a elegir y reactivables; bienes archivados visibles y recuperables (`/bienes/{id}/recuperar`); iconos emoji coherentes. |
+| 2026-12-14 | App | Errores de validación en español (`lang/es/validation.php`; antes salían en inglés). Estilos propios movidos a `@layer base/components` en `app.css`: antes pisaban a las utilidades de Tailwind (negritas, tamaños, `hidden`). Papel enviado a la papelera o editado vuelve a su bien en lugar de a una página inexistente. 10 tests nuevos en `UsabilidadTest` (24 en verde) + Pint OK + build Vite. |

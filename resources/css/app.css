@@ -14,11 +14,17 @@
     --color-coral: #b75d45;
 }
 
+/* Base: va en su capa para que las clases de Tailwind (text-lg, font-bold…) puedan cambiarla. */
+@layer base {
 :root { color-scheme: light; }
 html { font-size: 17px; scroll-behavior: smooth; }
 body { background: #fbfaf6; color: #24352f; }
 button, a, input, select, textarea { font: inherit; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #d39255; outline-offset: 3px; }
+}
+
+/* Componentes propios: en su capa, así una utilidad (hidden, pl-12, w-full…) siempre gana. */
+@layer components {
 .paper-card { background: white; border: 1px solid #e5e7df; border-radius: 1.25rem; box-shadow: 0 10px 30px rgba(36,53,47,.06); }
 .primary-button { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:3.15rem; padding:.7rem 1.15rem; border-radius:.8rem; background:#2f6655; color:white; font-weight:700; transition:.2s; }
 .primary-button:hover { background:#244f42; transform:translateY(-1px); }
@@ -49,3 +55,57 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .muted { color:#64756e; }
 .eyebrow { color:#b75d45; text-transform:uppercase; letter-spacing:.12em; font-size:.76rem; font-weight:800; }
 @media (max-width: 640px) { html { font-size:16px; } .mobile-stack { flex-direction:column; align-items:stretch; } .mobile-stack > * { width:100%; } }
+
+/* ── Navegación ─────────────────────────────────────────────── */
+.top-link { display:inline-flex; align-items:center; gap:.5rem; min-height:2.9rem; padding:.5rem .9rem; border-radius:.8rem; font-weight:700; color:#426056; white-space:nowrap; }
+.top-link:hover { background:#eef3ed; }
+.top-link.is-active { background:#2f6655; color:#fff; }
+.top-link .nav-emoji { font-size:1.2rem; line-height:1; }
+
+/* Barra fija abajo en el móvil: lo principal siempre al alcance del pulgar. */
+.bottom-nav { position:fixed; inset:auto 0 0 0; z-index:40; display:grid; grid-template-columns:repeat(5,1fr); background:#fff; border-top:1px solid #e5e7df; box-shadow:0 -8px 24px rgba(36,53,47,.08); padding-bottom:env(safe-area-inset-bottom); }
+.bottom-nav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15rem; min-height:4.1rem; padding:.35rem .15rem; font-size:.78rem; font-weight:700; color:#52675e; text-align:center; line-height:1.1; }
+.bottom-nav a .nav-emoji { font-size:1.45rem; line-height:1; }
+.bottom-nav a.is-active { color:#2f6655; background:#e8f0e9; }
+.bottom-nav a.is-add .nav-emoji { display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:999px; background:#2f6655; color:#fff; font-size:1.5rem; font-weight:800; }
+@media (min-width: 768px) { .bottom-nav { display:none; } }
+@media (max-width: 767px) { body { padding-bottom:calc(4.6rem + env(safe-area-inset-bottom)); } }
+
+/* ── Bloques de acción grandes ──────────────────────────────── */
+.action-tile { display:flex; align-items:center; gap:1rem; padding:1.15rem 1.2rem; border-radius:1.25rem; background:#fff; border:2px solid #e5e7df; box-shadow:0 10px 30px rgba(36,53,47,.06); font-weight:800; font-size:1.1rem; color:#24352f; transition:transform .15s ease, border-color .15s ease; text-align:left; }
+.action-tile:hover { transform:translateY(-2px); border-color:#9fc4a8; }
+.action-tile .tile-emoji { display:grid; place-items:center; flex:none; width:3.4rem; height:3.4rem; border-radius:1rem; background:#e8f0e9; font-size:1.8rem; }
+.action-tile small { display:block; font-weight:500; font-size:.9rem; color:#64756e; margin-top:.15rem; }
+.action-tile.is-primary { background:#2f6655; border-color:#2f6655; color:#fff; }
+.action-tile.is-primary small { color:#d9e9dc; }
+.action-tile.is-primary .tile-emoji { background:rgba(255,255,255,.16); }
+
+/* ── Filtros tipo «pastilla» ────────────────────────────────── */
+.chip { display:inline-flex; align-items:center; gap:.4rem; min-height:2.9rem; padding:.5rem 1rem; border-radius:999px; background:#fff; border:2px solid #dbe4db; font-weight:700; color:#30473f; white-space:nowrap; }
+.chip:hover { border-color:#9fc4a8; }
+.chip.is-active { background:#2f6655; border-color:#2f6655; color:#fff; }
+.chip-count { font-weight:600; opacity:.7; font-size:.85em; }
+.chip-row { display:flex; gap:.5rem; overflow-x:auto; padding-bottom:.35rem; scrollbar-width:thin; }
+
+/* Opciones a elegir con un toque (radio oculto + pastilla visible). */
+.pick { cursor:pointer; }
+.pick input { position:absolute; opacity:0; width:1px; height:1px; }
+.pick span { display:inline-flex; align-items:center; gap:.45rem; min-height:2.9rem; padding:.5rem 1rem; border-radius:999px; border:2px solid #dbe4db; background:#fff; font-weight:700; }
+.pick input:checked + span { background:#e8f0e9; border-color:#2f6655; color:#244f42; }
+.pick input:checked + span::before { content:"✓"; font-weight:900; }
+.pick input:focus-visible + span { outline:3px solid #d39255; outline-offset:2px; }
+
+/* ── Selector de archivos grande (el input real queda oculto) ── */
+.file-drop { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35rem; min-height:8.5rem; padding:1.25rem; border:2px dashed #9fc4a8; border-radius:1.1rem; background:#f4f8f3; text-align:center; cursor:pointer; transition:background .15s ease, border-color .15s ease; }
+.file-drop:hover, .file-drop.is-over { background:#e8f0e9; border-color:#2f6655; }
+.file-drop input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.file-drop:focus-within { outline:3px solid #d39255; outline-offset:3px; }
+.file-drop .drop-emoji { font-size:2.3rem; line-height:1; }
+.file-drop .drop-title { font-weight:800; font-size:1.1rem; color:#244f42; }
+.file-list { margin-top:.6rem; font-weight:600; color:#285c3c; }
+
+.badge { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .65rem; border-radius:999px; font-size:.82rem; font-weight:800; background:#eef3ed; color:#426056; }
+.badge.is-warn { background:#fff0d9; color:#8a4a12; }
+.badge.is-danger { background:#ffe7e0; color:#9a402e; }
+.section-title { font-size:1.5rem; font-weight:800; letter-spacing:-.01em; }
+}
