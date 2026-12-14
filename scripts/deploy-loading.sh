@@ -150,11 +150,20 @@ if [ "$DB_CONNECTION" = "sqlite" ]; then
 else
     command -v mysqldump >/dev/null 2>&1 \
         || { echo "!! No hay mysqldump disponible: no puedo copiar la base de datos. Instálalo o avisa antes de migrar."; exit 1; }
-    # Se usa MYSQL_PWD en el entorno para que la contraseña no quede visible en `ps`.
-    MYSQL_PWD="$(env_value DB_PASSWORD)" mysqldump --host="$(env_value DB_HOST)" --port="$(env_value DB_PORT)" \
-        --user="$(env_value DB_USERNAME)" \
-        "$(env_value DB_DATABASE)" > "$BACKUP_DIR/database.$STAMP.sql" \
-        || { echo "!! No se pudo copiar la base de datos. Revisa las credenciales de .env."; exit 1; }
+    # Credenciales en un fichero temporal privado (600) leído con --defaults-file:
+    # la contraseña no se ve en `ps` y, a diferencia de MYSQL_PWD, no la pisa
+    # un ~/.my.cnf de otra cuenta que exista en el alojamiento.
+    DB_PASS="$(env_value DB_PASSWORD)"
+    DB_PASS="${DB_PASS//\\/\\\\}"
+    DB_PASS="${DB_PASS//\"/\\\"}"
+    MY_CNF="$BACKUP_DIR/.mysqldump.$STAMP.cnf"
+    (umask 077 && printf '[client]\nuser="%s"\npassword="%s"\nhost="%s"\nport="%s"\n' \
+        "$(env_value DB_USERNAME)" "$DB_PASS" "$(env_value DB_HOST)" "$(env_value DB_PORT)" > "$MY_CNF")
+    unset DB_PASS
+    DUMP_STATUS=0
+    mysqldump --defaults-file="$MY_CNF" "$(env_value DB_DATABASE)" > "$BACKUP_DIR/database.$STAMP.sql" || DUMP_STATUS=$?
+    rm -f "$MY_CNF"
+    [ "$DUMP_STATUS" -eq 0 ] || { echo "!! No se pudo copiar la base de datos. Revisa las credenciales de .env."; exit 1; }
     chmod 600 "$BACKUP_DIR/database.$STAMP.sql"
 fi
 echo "-- Copia guardada en $BACKUP_DIR (database.$STAMP.* + .env.$STAMP)"
